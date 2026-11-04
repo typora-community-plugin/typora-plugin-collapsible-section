@@ -25,6 +25,8 @@
 
     .CodeMirror-wrap {
       max-height: 1.5rem;
+      // Round down to a whole line so the first line is not clipped.
+      max-height: 1lh;
     }
     .CodeMirror-line::after {
       content: "\22EF";
@@ -35,7 +37,18 @@
   &.typ-limited-code {
     .CodeMirror-scroll {
       overflow-y: scroll;
+      // Fallback for old Typora versions.
       max-height: var(--typ-codeblock-max-height);
+      // Round down to a whole line, so the last line is never clipped in half.
+      max-height: round(down, var(--typ-codeblock-max-height), 1lh);
+    }
+
+    // Typora's CodeMirror does not use CodeMirror's default 50px bottom
+    // padding, but CodeMirror still sets an inline
+    // `margin-bottom: -<scrollbar width>` on the sizer. That negative margin
+    // clips the last code line (about half a line). Reset it.
+    .CodeMirror-sizer {
+      margin-bottom: 0 !important;
     }
   }
 }
